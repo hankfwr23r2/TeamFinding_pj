@@ -7,6 +7,7 @@ const router = express.Router();
 
 const MAX_INT32 = 2147483647;
 const VALID_PROJECT_STATUSES = new Set(['open', 'closed']);
+const VALID_CREATOR_PARTICIPATIONS = new Set(['leader', 'member', 'creator_only']);
 
 function parsePositiveIntId(rawId) {
   if (typeof rawId !== 'string' || !/^[1-9]\d*$/.test(rawId)) {
@@ -25,6 +26,7 @@ function parseCreateProjectBody(body) {
     description = '',
     goal = '',
     weekly_hours_required: weeklyHoursRequired = 0,
+    creator_participation: creatorParticipation = 'creator_only',
     roles,
   } = body ?? {};
 
@@ -43,6 +45,12 @@ function parseCreateProjectBody(body) {
     weeklyHoursRequired > 168
   ) {
     return { error: 'weekly_hours_required must be an integer between 0 and 168' };
+  }
+  if (
+    typeof creatorParticipation !== 'string' ||
+    !VALID_CREATOR_PARTICIPATIONS.has(creatorParticipation)
+  ) {
+    return { error: 'creator_participation must be leader, member, or creator_only' };
   }
   if (!Array.isArray(roles) || roles.length === 0) {
     return { error: 'roles must be a non-empty array' };
@@ -82,6 +90,7 @@ function parseCreateProjectBody(body) {
       description: description.trim(),
       goal: goal.trim(),
       weeklyHoursRequired,
+      creatorParticipation,
       roles: parsedRoles,
     },
   };
@@ -158,7 +167,7 @@ router.post('/', requireAuth, async (req, res) => {
     return res.status(400).json({ message: parsed.error });
   }
 
-  const { title, description, goal, weeklyHoursRequired, roles } = parsed.data;
+  const { title, description, goal, weeklyHoursRequired, creatorParticipation, roles } = parsed.data;
   const client = await pool.connect();
 
   try {
@@ -173,6 +182,23 @@ router.post('/', requireAuth, async (req, res) => {
     const projectRow = projectResult.rows[0];
 
     const insertedRoles = [];
+    if (creatorParticipation === 'leader' || creatorParticipation === 'member') {
+      const creatorRoleLabel = creatorParticipation === 'leader' ? 'Leader' : 'Member';
+      const creatorRoleRes = await client.query(
+        `INSERT INTO project_roles (project_id, role_name, required_skills, slots_needed, slots_filled)
+         VALUES ($1, $2, $3::text[], 1, 1)
+         RETURNING id, role_name, required_skills, slots_needed, slots_filled`,
+        [projectRow.id, creatorRoleLabel, []]
+      );
+      const creatorRoleRow = creatorRoleRes.rows[0];
+      insertedRoles.push(creatorRoleRow);
+      await client.query(
+        `INSERT INTO project_members (project_id, role_id, user_id)
+         VALUES ($1, $2, $3)`,
+        [projectRow.id, creatorRoleRow.id, req.user.id]
+      );
+    }
+
     for (const role of roles) {
       const roleResult = await client.query(
         `INSERT INTO project_roles (project_id, role_name, required_skills, slots_needed)

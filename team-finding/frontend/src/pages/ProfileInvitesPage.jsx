@@ -418,21 +418,107 @@ export default function ProfileInvitesPage() {
             </div>
 
             <div className="field">
-              <span>Lịch rảnh hàng tuần ({form.availability_slots.length} khung giờ đã chọn)</span>
+              <div className="schedule-header-row">
+                <span>Lịch rảnh hàng tuần ({form.availability_slots.length}/21 khung giờ)</span>
+                <div className="schedule-presets">
+                  <button
+                    type="button"
+                    className="btn-preset"
+                    onClick={() =>
+                      setForm((prev) => ({
+                        ...prev,
+                        availability_slots: ['mon_evening', 'tue_evening', 'wed_evening', 'thu_evening', 'fri_evening'],
+                      }))
+                    }
+                  >
+                    Tối T2–T6
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-preset"
+                    onClick={() =>
+                      setForm((prev) => ({
+                        ...prev,
+                        availability_slots: [
+                          'sat_morning', 'sat_afternoon', 'sat_evening',
+                          'sun_morning', 'sun_afternoon', 'sun_evening',
+                        ],
+                      }))
+                    }
+                  >
+                    Cuối tuần
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-preset"
+                    onClick={() =>
+                      setForm((prev) => ({
+                        ...prev,
+                        availability_slots: DAYS.flatMap((d) => PERIODS.map((p) => `${d.key}_${p.key}`)),
+                      }))
+                    }
+                  >
+                    Cả tuần
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-preset"
+                    onClick={() => setForm((prev) => ({ ...prev, availability_slots: [] }))}
+                  >
+                    Xóa hết
+                  </button>
+                </div>
+              </div>
               <div className="availability-grid-wrapper">
                 <table className="availability-grid">
                   <thead>
                     <tr>
                       <th>Buổi / Thứ</th>
                       {DAYS.map((day) => (
-                        <th key={day.key}>{day.label}</th>
+                        <th key={day.key}>
+                          <button
+                            type="button"
+                            className="grid-header-btn"
+                            title={`Bật/tắt cả ${day.label}`}
+                            onClick={() => {
+                              const daySlots = PERIODS.map((p) => `${day.key}_${p.key}`);
+                              setForm((prev) => {
+                                const allSelected = daySlots.every((s) => prev.availability_slots.includes(s));
+                                const next = allSelected
+                                  ? prev.availability_slots.filter((s) => !daySlots.includes(s))
+                                  : Array.from(new Set([...prev.availability_slots, ...daySlots]));
+                                return { ...prev, availability_slots: next };
+                              });
+                            }}
+                          >
+                            {day.label}
+                          </button>
+                        </th>
                       ))}
                     </tr>
                   </thead>
                   <tbody>
                     {PERIODS.map((period) => (
                       <tr key={period.key}>
-                        <th scope="row">{period.label}</th>
+                        <th scope="row">
+                          <button
+                            type="button"
+                            className="grid-header-btn"
+                            title={`Bật/tắt tất cả buổi ${period.label}`}
+                            onClick={() => {
+                              const periodSlots = DAYS.map((d) => `${d.key}_${period.key}`);
+                              setForm((prev) => {
+                                const allSelected = periodSlots.every((s) => prev.availability_slots.includes(s));
+                                const next = allSelected
+                                  ? prev.availability_slots.filter((s) => !periodSlots.includes(s))
+                                  : Array.from(new Set([...prev.availability_slots, ...periodSlots]));
+                                return { ...prev, availability_slots: next };
+                              });
+                            }}
+                          >
+                            {period.label}
+                          </button>
+                        </th>
                         {DAYS.map((day) => {
                           const slotKey = `${day.key}_${period.key}`;
                           const active = form.availability_slots.includes(slotKey);

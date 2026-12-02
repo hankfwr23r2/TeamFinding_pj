@@ -206,4 +206,29 @@ describe('Projects API (/api/projects)', () => {
     assert.equal(okRes.body.project.id, createdProjectId);
     assert.equal(okRes.body.project.status, 'closed');
   });
+
+  it('POST /api/projects with creator_participation=leader adds owner to project_members', async () => {
+    const createRes = await request(app)
+      .post('/api/projects')
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({
+        title: 'Leader Included Project',
+        goal: 'Capstone Project',
+        weekly_hours_required: 12,
+        creator_participation: 'leader',
+        roles: [{ role_name: 'Backend Developer', required_skills: ['Node.js'], slots_needed: 1 }],
+      });
+
+    assert.equal(createRes.status, 201);
+    const leaderProjectId = createRes.body.project.id;
+
+    const detailRes = await request(app)
+      .get(`/api/projects/${leaderProjectId}`)
+      .set('Authorization', `Bearer ${ownerToken}`);
+
+    assert.equal(detailRes.status, 200);
+    assert.equal(detailRes.body.project.members.length, 1);
+    assert.equal(detailRes.body.project.members[0].user_id, ownerId);
+    assert.equal(detailRes.body.project.members[0].role_name, 'Leader');
+  });
 });

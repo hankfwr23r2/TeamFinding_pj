@@ -21,6 +21,7 @@ export default function MyProjectsPage() {
   const [description, setDescription] = useState('');
   const [goal, setGoal] = useState('');
   const [weeklyHours, setWeeklyHours] = useState(10);
+  const [creatorParticipation, setCreatorParticipation] = useState('leader');
   const [roles, setRoles] = useState([createEmptyRole()]);
 
   const [submitting, setSubmitting] = useState(false);
@@ -138,6 +139,7 @@ export default function MyProjectsPage() {
           description: description.trim(),
           goal: goal.trim(),
           weekly_hours_required: parsedHours,
+          creator_participation: creatorParticipation,
           roles: formattedRoles,
         },
       });
@@ -146,6 +148,7 @@ export default function MyProjectsPage() {
       setDescription('');
       setGoal('');
       setWeeklyHours(10);
+      setCreatorParticipation('leader');
       setRoles([createEmptyRole()]);
       setFormSuccess('Đã tạo dự án mới thành công.');
       await loadMyProjects();
@@ -277,6 +280,17 @@ export default function MyProjectsPage() {
                 value={weeklyHours}
                 onChange={(e) => setWeeklyHours(e.target.value)}
               />
+            </label>
+            <label className="field">
+              Vai trò của bạn trong dự án
+              <select
+                value={creatorParticipation}
+                onChange={(e) => setCreatorParticipation(e.target.value)}
+              >
+                <option value="leader">Tham gia làm Leader (Trưởng nhóm)</option>
+                <option value="member">Tham gia làm Thành viên</option>
+                <option value="creator_only">Chỉ đăng dự án (không tham gia trực tiếp)</option>
+              </select>
             </label>
           </div>
 

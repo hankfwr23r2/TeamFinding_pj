@@ -321,6 +321,70 @@ a:hover {
   gap: 1rem;
 }
 
+.field select {
+  width: 100%;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font: inherit;
+  color: #0f172a;
+  background-color: #ffffff;
+}
+
+.field select:focus {
+  outline: 2px solid #f37021;
+  outline-offset: 1px;
+  border-color: #f37021;
+}
+
+.schedule-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.schedule-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.btn-preset {
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 500;
+  padding: 0.25rem 0.625rem;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background-color: #ffffff;
+  color: #0f294a;
+  cursor: pointer;
+}
+
+.btn-preset:hover {
+  border-color: #f37021;
+  color: #f37021;
+  background-color: #fff7ed;
+}
+
+.grid-header-btn {
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  background: transparent;
+  border: none;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.grid-header-btn:hover {
+  background-color: #fed7aa;
+  color: #9a3412;
+}
+
 .field textarea {
   width: 100%;
   padding: 0.625rem 0.75rem;
