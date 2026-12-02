@@ -1,4 +1,4 @@
-import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Link, NavLink, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
@@ -14,33 +14,55 @@ function Navbar() {
     <header className="navbar">
       <div className="navbar-inner">
         <Link to="/" className="navbar-brand">
-          Team Finding
+          <span className="brand-badge">FPT</span>
+          <span className="brand-text">
+            <strong>Team Finding</strong>
+            <small>Cổng đồ án &amp; dự án sinh viên</small>
+          </span>
         </Link>
         <nav className="navbar-links">
           {user ? (
             <>
-              <Link to="/" className="nav-link">
+              <NavLink
+                to="/"
+                end
+                className={({ isActive }) => `nav-link${isActive ? ' nav-link-active' : ''}`}
+              >
                 Khám phá dự án
-              </Link>
-              <Link to="/my-projects" className="nav-link">
+              </NavLink>
+              <NavLink
+                to="/my-projects"
+                className={({ isActive }) => `nav-link${isActive ? ' nav-link-active' : ''}`}
+              >
                 Dự án của tôi
-              </Link>
-              <Link to="/profile" className="nav-link">
+              </NavLink>
+              <NavLink
+                to="/profile"
+                className={({ isActive }) => `nav-link${isActive ? ' nav-link-active' : ''}`}
+              >
                 Hồ sơ &amp; Lời mời
-              </Link>
-              <span className="nav-user">{user.name}</span>
-              <button type="button" onClick={logout} className="btn-secondary">
-                Logout
-              </button>
+              </NavLink>
+              <div className="nav-user-group">
+                <span className="nav-user">{user.name}</span>
+                <button type="button" onClick={logout} className="btn-nav-logout">
+                  Đăng xuất
+                </button>
+              </div>
             </>
           ) : (
             <>
-              <Link to="/login" className="nav-link">
-                Login
-              </Link>
-              <Link to="/register" className="nav-link">
-                Register
-              </Link>
+              <NavLink
+                to="/login"
+                className={({ isActive }) => `nav-link${isActive ? ' nav-link-active' : ''}`}
+              >
+                Đăng nhập
+              </NavLink>
+              <NavLink
+                to="/register"
+                className={({ isActive }) => `nav-link${isActive ? ' nav-link-active' : ''}`}
+              >
+                Đăng ký
+              </NavLink>
             </>
           )}
         </nav>

@@ -37,8 +37,8 @@ export default function LoginPage() {
 
   return (
     <section className="auth-card">
-      <h1>Sign in</h1>
-      <p className="muted-text">Welcome back to Team Finding.</p>
+      <h1>Đăng nhập</h1>
+      <p className="muted-text">Cổng tìm đồng đội đồ án &amp; dự án sinh viên FPT.</p>
 
       {error && <div className="error-banner" role="alert">{error}</div>}
 

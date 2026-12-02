@@ -52,9 +52,9 @@ export default function ExploreProjectsPage() {
       <section className="profile-card">
         <div className="profile-header">
           <div>
-            <h1>Khám phá dự án</h1>
+            <h1>Khám phá dự án FPT</h1>
             <p className="muted-text" style={{ marginBottom: 0 }}>
-              Tìm kiếm các dự án đang mở và các vị trí còn thiếu thành viên.
+              Tìm kiếm nhóm đồ án môn học (SWP391, EXE101, Capstone) và các dự án sinh viên đang thiếu thành viên.
             </p>
           </div>
           <Link to="/my-projects" className="btn-primary">

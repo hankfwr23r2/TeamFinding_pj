@@ -463,7 +463,7 @@ export default function MyProjectsPage() {
                                         <div className="application-item-header">
                                           <strong>{rec.name}</strong>
                                           {rec.major && <span className="profile-email-badge">{rec.major}</span>}
-                                          <span className="muted-text">{rec.hours_per_week ?? 0} giờ/tuần</span>
+                                          <span className="inline-meta">{rec.hours_per_week ?? 0} giờ/tuần</span>
                                           <span className="status-badge status-open">
                                             Điểm: {rec.score}/100
                                           </span>

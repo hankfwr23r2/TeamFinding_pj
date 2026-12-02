@@ -4,10 +4,11 @@ import { apiRequest } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 
 const PRESET_GOALS = [
-  'Đồ án môn học',
+  'Đồ án môn học (SWP391 / EXE)',
+  'Capstone Project',
   'Hackathon / Cuộc thi',
   'Khởi nghiệp / MVP',
-  'Học hỏi & Portfolio',
+  'CLB & Hoạt động sinh viên',
   'Nghiên cứu khoa học',
 ];
 
@@ -493,18 +494,7 @@ export default function ProfileInvitesPage() {
                               </Link>
                             </strong>
                             <span className="profile-email-badge">{invite.role_name}</span>
-                            <span className="muted-text">Chủ dự án: {invite.owner_name}</span>
-                            <span
-                              className={`status-badge ${
-                                invite.status === 'accepted' ? 'status-open' : 'status-closed'
-                              }`}
-                            >
-                              {invite.status === 'pending'
-                                ? 'Chờ phản hồi'
-                                : invite.status === 'accepted'
-                                  ? 'Đã chấp nhận'
-                                  : 'Đã từ chối'}
-                            </span>
+                            <span className="inline-meta">Chủ dự án: {invite.owner_name}</span>
                           </div>
                           {invite.ai_reason && (
                             <p className="application-message">
@@ -515,26 +505,36 @@ export default function ProfileInvitesPage() {
                             <p className="application-message">“{invite.message}”</p>
                           )}
                         </div>
-                        {invite.status === 'pending' && (
-                          <div className="application-item-actions">
-                            <button
-                              type="button"
-                              className="btn-primary"
-                              disabled={respondingId === invite.id}
-                              onClick={() => handleRespondInvite(invite.id, 'accepted')}
+                        <div className="application-item-actions">
+                          {invite.status === 'pending' ? (
+                            <>
+                              <button
+                                type="button"
+                                className="btn-primary"
+                                disabled={respondingId === invite.id}
+                                onClick={() => handleRespondInvite(invite.id, 'accepted')}
+                              >
+                                {respondingId === invite.id ? 'Đang xử lý...' : 'Chấp nhận'}
+                              </button>
+                              <button
+                                type="button"
+                                className="btn-secondary"
+                                disabled={respondingId === invite.id}
+                                onClick={() => handleRespondInvite(invite.id, 'rejected')}
+                              >
+                                Từ chối
+                              </button>
+                            </>
+                          ) : (
+                            <span
+                              className={`status-badge ${
+                                invite.status === 'accepted' ? 'status-open' : 'status-rejected'
+                              }`}
                             >
-                              {respondingId === invite.id ? 'Đang xử lý...' : 'Chấp nhận'}
-                            </button>
-                            <button
-                              type="button"
-                              className="btn-secondary"
-                              disabled={respondingId === invite.id}
-                              onClick={() => handleRespondInvite(invite.id, 'rejected')}
-                            >
-                              Từ chối
-                            </button>
-                          </div>
-                        )}
+                              {invite.status === 'accepted' ? 'Đã chấp nhận' : 'Đã từ chối'}
+                            </span>
+                          )}
+                        </div>
                       </div>
                     ))}
                 </div>
@@ -561,22 +561,28 @@ export default function ProfileInvitesPage() {
                               </Link>
                             </strong>
                             <span className="profile-email-badge">{app.role_name}</span>
-                            <span className="muted-text">Chủ dự án: {app.owner_name}</span>
-                            <span
-                              className={`status-badge ${
-                                app.status === 'accepted' ? 'status-open' : 'status-closed'
-                              }`}
-                            >
-                              {app.status === 'pending'
-                                ? 'Đang chờ duyệt'
-                                : app.status === 'accepted'
-                                  ? 'Đã được chấp nhận'
-                                  : 'Đã bị từ chối'}
-                            </span>
+                            <span className="inline-meta">Chủ dự án: {app.owner_name}</span>
                           </div>
                           {app.message && (
                             <p className="application-message">“{app.message}”</p>
                           )}
+                        </div>
+                        <div className="application-item-actions">
+                          <span
+                            className={`status-badge ${
+                              app.status === 'accepted'
+                                ? 'status-open'
+                                : app.status === 'pending'
+                                  ? 'status-pending'
+                                  : 'status-rejected'
+                            }`}
+                          >
+                            {app.status === 'pending'
+                              ? 'Đang chờ duyệt'
+                              : app.status === 'accepted'
+                                ? 'Đã được chấp nhận'
+                                : 'Đã bị từ chối'}
+                          </span>
                         </div>
                       </div>
                     ))}
