@@ -3,6 +3,9 @@ import { AuthProvider, useAuth } from './context/AuthContext.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
 import ProfileInvitesPage from './pages/ProfileInvitesPage.jsx';
+import ExploreProjectsPage from './pages/ExploreProjectsPage.jsx';
+import ProjectDetailPage from './pages/ProjectDetailPage.jsx';
+import MyProjectsPage from './pages/MyProjectsPage.jsx';
 
 function Navbar() {
   const { user, logout } = useAuth();
@@ -17,7 +20,10 @@ function Navbar() {
           {user ? (
             <>
               <Link to="/" className="nav-link">
-                Home
+                Khám phá dự án
+              </Link>
+              <Link to="/my-projects" className="nav-link">
+                Dự án của tôi
               </Link>
               <Link to="/profile" className="nav-link">
                 Hồ sơ &amp; Lời mời
@@ -57,19 +63,6 @@ function ProtectedRoute({ children }) {
   return children;
 }
 
-function HomePlaceholder() {
-  const { user } = useAuth();
-
-  return (
-    <section className="home-card">
-      <h1>Welcome, {user.name}</h1>
-      <p className="muted-text">
-        Signed in as <strong>{user.email}</strong>. Your Team Finding workspace is ready.
-      </p>
-    </section>
-  );
-}
-
 export default function App() {
   return (
     <BrowserRouter>
@@ -82,7 +75,23 @@ export default function App() {
                 path="/"
                 element={
                   <ProtectedRoute>
-                    <HomePlaceholder />
+                    <ExploreProjectsPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/projects/:id"
+                element={
+                  <ProtectedRoute>
+                    <ProjectDetailPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/my-projects"
+                element={
+                  <ProtectedRoute>
+                    <MyProjectsPage />
                   </ProtectedRoute>
                 }
               />

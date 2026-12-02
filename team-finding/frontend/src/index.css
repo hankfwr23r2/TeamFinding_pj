@@ -390,3 +390,222 @@ a:hover {
   display: flex;
   justify-content: flex-end;
 }
+
+
+.projects-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.filter-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.875rem;
+  align-items: end;
+}
+
+.filter-actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.project-grid,
+.my-projects-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.project-card {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+
+.project-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.project-card-title {
+  margin: 0 0 0.25rem;
+  font-size: 1.2rem;
+}
+
+.project-meta {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.875rem;
+}
+
+.project-description {
+  margin: 0;
+  color: #334155;
+  font-size: 0.95rem;
+}
+
+.project-roles-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.roles-label {
+  font-size: 0.875rem;
+  color: #1e293b;
+}
+
+.role-pill-list {
+  margin: 0;
+  padding-left: 1.125rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.role-pill-item {
+  font-size: 0.875rem;
+  color: #1e293b;
+}
+
+.role-pill-name {
+  font-weight: 600;
+}
+
+.role-pill-skills {
+  margin-left: 0.375rem;
+  color: #64748b;
+}
+
+.project-card-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  align-items: center;
+}
+
+.breadcrumb-row {
+  display: flex;
+  gap: 0.625rem;
+  flex-wrap: wrap;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.status-open {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.status-closed {
+  background-color: #f1f5f9;
+  color: #475569;
+}
+
+.project-detail-description h2 {
+  font-size: 1.05rem;
+  margin: 0 0 0.375rem;
+}
+
+.project-detail-description p {
+  margin: 0;
+  color: #334155;
+  white-space: pre-wrap;
+}
+
+.roles-detail-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  margin-top: 0.75rem;
+}
+
+.role-detail-card {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background-color: #f8fafc;
+}
+
+.role-detail-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.member-list {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.member-item {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+.roles-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.roles-editor-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.role-editor-row {
+  display: grid;
+  grid-template-columns: 1.2fr 1.5fr 100px auto;
+  gap: 0.75rem;
+  align-items: end;
+  padding: 0.875rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background-color: #f8fafc;
+}
+
+.my-project-members {
+  font-size: 0.875rem;
+  color: #334155;
+}
+
+@media (max-width: 720px) {
+  .role-editor-row {
+    grid-template-columns: 1fr;
+  }
+}
