@@ -1,6 +1,8 @@
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { pool } from './db/index.js';
 
 const app = express();
@@ -18,6 +20,21 @@ app.get('/api/health', async (_req, res) => {
   }
 });
 
-app.listen(PORT, () => {
-  console.log(`Server listening on http://localhost:${PORT}`);
-});
+function isDirectRun() {
+  if (!process.argv[1]) return false;
+  const entryPath = path.resolve(process.argv[1]);
+  const currentPath = fileURLToPath(import.meta.url);
+  if (process.platform === 'win32') {
+    return entryPath.toLowerCase() === currentPath.toLowerCase();
+  }
+  return entryPath === currentPath;
+}
+
+if (isDirectRun()) {
+  app.listen(PORT, () => {
+    console.log(`Server listening on http://localhost:${PORT}`);
+  });
+}
+
+export { app };
+export default app;
