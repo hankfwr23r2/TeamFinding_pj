@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { apiRequest } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 
@@ -49,6 +50,23 @@ export default function ProfileInvitesPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [myApplications, setMyApplications] = useState([]);
+  const [loadingApps, setLoadingApps] = useState(true);
+  const [appError, setAppError] = useState('');
+  const [respondingId, setRespondingId] = useState(null);
+
+  const loadMyApplications = useCallback(async () => {
+    setLoadingApps(true);
+    setAppError('');
+    try {
+      const data = await apiRequest('/api/applications/me');
+      setMyApplications(Array.isArray(data?.applications) ? data.applications : []);
+    } catch (err) {
+      setAppError(err.message || 'Không thể tải danh sách lời mời và đơn ứng tuyển.');
+    } finally {
+      setLoadingApps(false);
+    }
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -73,10 +91,27 @@ export default function ProfileInvitesPage() {
     }
 
     loadProfile();
+    loadMyApplications();
     return () => {
       active = false;
     };
-  }, []);
+  }, [loadMyApplications]);
+
+  async function handleRespondInvite(appId, status) {
+    setRespondingId(appId);
+    setAppError('');
+    try {
+      await apiRequest(`/api/applications/${appId}/respond`, {
+        method: 'PATCH',
+        body: { status },
+      });
+      await loadMyApplications();
+    } catch (err) {
+      setAppError(err.message || 'Không thể phản hồi lời mời.');
+    } finally {
+      setRespondingId(null);
+    }
+  }
 
   function updateField(field, value) {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -431,9 +466,125 @@ export default function ProfileInvitesPage() {
 
       <section className="profile-card">
         <h2>Lời mời &amp; Đơn ứng tuyển của tôi</h2>
-        <p className="muted-text">
-          Danh sách lời mời tham gia nhóm và trạng thái đơn ứng tuyển sẽ được hiển thị tại đây.
-        </p>
+        {appError && <div className="error-banner">{appError}</div>}
+
+        {loadingApps ? (
+          <p className="muted-text">Đang tải danh sách lời mời và đơn ứng tuyển...</p>
+        ) : (
+          <>
+            <div className="applications-section" style={{ marginTop: '0.75rem' }}>
+              <h3>
+                Lời mời tham gia dự án (
+                {myApplications.filter((a) => a.type === 'invite').length})
+              </h3>
+              {myApplications.filter((a) => a.type === 'invite').length === 0 ? (
+                <p className="muted-text">Bạn chưa nhận được lời mời nào.</p>
+              ) : (
+                <div className="applications-list">
+                  {myApplications
+                    .filter((a) => a.type === 'invite')
+                    .map((invite) => (
+                      <div key={invite.id} className="application-item">
+                        <div className="application-item-info">
+                          <div className="application-item-header">
+                            <strong>
+                              <Link to={`/projects/${invite.project_id}`}>
+                                {invite.project_title}
+                              </Link>
+                            </strong>
+                            <span className="profile-email-badge">{invite.role_name}</span>
+                            <span className="muted-text">Chủ dự án: {invite.owner_name}</span>
+                            <span
+                              className={`status-badge ${
+                                invite.status === 'accepted' ? 'status-open' : 'status-closed'
+                              }`}
+                            >
+                              {invite.status === 'pending'
+                                ? 'Chờ phản hồi'
+                                : invite.status === 'accepted'
+                                  ? 'Đã chấp nhận'
+                                  : 'Đã từ chối'}
+                            </span>
+                          </div>
+                          {invite.ai_reason && (
+                            <p className="application-message">
+                              <strong>Lý do gợi ý:</strong> {invite.ai_reason}
+                            </p>
+                          )}
+                          {invite.message && (
+                            <p className="application-message">“{invite.message}”</p>
+                          )}
+                        </div>
+                        {invite.status === 'pending' && (
+                          <div className="application-item-actions">
+                            <button
+                              type="button"
+                              className="btn-primary"
+                              disabled={respondingId === invite.id}
+                              onClick={() => handleRespondInvite(invite.id, 'accepted')}
+                            >
+                              {respondingId === invite.id ? 'Đang xử lý...' : 'Chấp nhận'}
+                            </button>
+                            <button
+                              type="button"
+                              className="btn-secondary"
+                              disabled={respondingId === invite.id}
+                              onClick={() => handleRespondInvite(invite.id, 'rejected')}
+                            >
+                              Từ chối
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                </div>
+              )}
+            </div>
+
+            <div className="applications-section" style={{ marginTop: '1.25rem' }}>
+              <h3>
+                Đơn đã ứng tuyển ({myApplications.filter((a) => a.type === 'apply').length})
+              </h3>
+              {myApplications.filter((a) => a.type === 'apply').length === 0 ? (
+                <p className="muted-text">Bạn chưa gửi đơn ứng tuyển nào.</p>
+              ) : (
+                <div className="applications-list">
+                  {myApplications
+                    .filter((a) => a.type === 'apply')
+                    .map((app) => (
+                      <div key={app.id} className="application-item">
+                        <div className="application-item-info">
+                          <div className="application-item-header">
+                            <strong>
+                              <Link to={`/projects/${app.project_id}`}>
+                                {app.project_title}
+                              </Link>
+                            </strong>
+                            <span className="profile-email-badge">{app.role_name}</span>
+                            <span className="muted-text">Chủ dự án: {app.owner_name}</span>
+                            <span
+                              className={`status-badge ${
+                                app.status === 'accepted' ? 'status-open' : 'status-closed'
+                              }`}
+                            >
+                              {app.status === 'pending'
+                                ? 'Đang chờ duyệt'
+                                : app.status === 'accepted'
+                                  ? 'Đã được chấp nhận'
+                                  : 'Đã bị từ chối'}
+                            </span>
+                          </div>
+                          {app.message && (
+                            <p className="application-message">“{app.message}”</p>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                </div>
+              )}
+            </div>
+          </>
+        )}
       </section>
     </div>
   );

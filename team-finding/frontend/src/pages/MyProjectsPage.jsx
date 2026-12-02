@@ -30,6 +30,12 @@ export default function MyProjectsPage() {
   const [applicationsByProject, setApplicationsByProject] = useState({});
   const [reviewingAppId, setReviewingAppId] = useState(null);
   const [reviewError, setReviewError] = useState('');
+  const [recsByRole, setRecsByRole] = useState({});
+  const [loadingRecRoleId, setLoadingRecRoleId] = useState(null);
+  const [recError, setRecError] = useState('');
+  const [invitingKey, setInvitingKey] = useState('');
+  const [invitedKeys, setInvitedKeys] = useState({});
+  const [inviteNotice, setInviteNotice] = useState('');
 
   const loadMyProjects = useCallback(async () => {
     setLoading(true);
@@ -180,6 +186,50 @@ export default function MyProjectsPage() {
       setReviewError(err.message || 'Không thể xử lý đơn ứng tuyển.');
     } finally {
       setReviewingAppId(null);
+    }
+  }
+
+  async function handleLoadRecommendations(projectId, roleId) {
+    setLoadingRecRoleId(roleId);
+    setRecError('');
+    setInviteNotice('');
+    try {
+      const data = await apiRequest(`/api/projects/${projectId}/roles/${roleId}/recommendations`);
+      setRecsByRole((prev) => ({
+        ...prev,
+        [roleId]: {
+          source: data.source || 'fallback',
+          recommendations: Array.isArray(data.recommendations) ? data.recommendations : [],
+        },
+      }));
+    } catch (err) {
+      setRecError(err.message || 'Không thể tải gợi ý thành viên.');
+    } finally {
+      setLoadingRecRoleId(null);
+    }
+  }
+
+  async function handleInviteCandidate(projectId, roleId, candidate) {
+    const key = `${roleId}-${candidate.user_id}`;
+    setInvitingKey(key);
+    setRecError('');
+    setInviteNotice('');
+    try {
+      await apiRequest(`/api/projects/${projectId}/roles/${roleId}/invite`, {
+        method: 'POST',
+        body: {
+          userId: candidate.user_id,
+          aiReason: candidate.reason || '',
+          message: `Mời bạn tham gia dự án ở vị trí phù hợp (Điểm phù hợp: ${candidate.score}/100).`,
+        },
+      });
+      setInvitedKeys((prev) => ({ ...prev, [key]: true }));
+      setInviteNotice(`Đã gửi lời mời tới ${candidate.name}.`);
+      await loadMyProjects();
+    } catch (err) {
+      setRecError(err.message || 'Không thể gửi lời mời.');
+    } finally {
+      setInvitingKey('');
     }
   }
 
@@ -350,6 +400,106 @@ export default function MyProjectsPage() {
                           {role.role_name}: {role.slots_filled}/{role.slots_needed}
                         </span>
                       ))}
+                    </div>
+                  )}
+
+                  {isOwner && project.status === 'open' && project.roles?.some((r) => r.slots_filled < r.slots_needed) && (
+                    <div className="applications-section">
+                      <strong>Gợi ý thành viên bằng AI</strong>
+                      {recError && <div className="error-banner">{recError}</div>}
+                      {inviteNotice && <div className="success-banner">{inviteNotice}</div>}
+                      <div className="tag-list" style={{ marginTop: '0.5rem' }}>
+                        {project.roles
+                          .filter((role) => role.slots_filled < role.slots_needed)
+                          .map((role) => (
+                            <button
+                              key={role.id}
+                              type="button"
+                              className="btn-secondary"
+                              disabled={loadingRecRoleId === role.id}
+                              onClick={() => handleLoadRecommendations(project.id, role.id)}
+                            >
+                              {loadingRecRoleId === role.id
+                                ? `Đang tìm cho ${role.role_name}...`
+                                : `AI Gợi ý thành viên (${role.role_name})`}
+                            </button>
+                          ))}
+                      </div>
+
+                      {project.roles
+                        .filter((role) => recsByRole[role.id])
+                        .map((role) => {
+                          const recBundle = recsByRole[role.id];
+                          return (
+                            <div key={`recs-${role.id}`} className="applications-list" style={{ marginTop: '0.75rem' }}>
+                              <div className="application-item-header">
+                                <strong>Kết quả cho vị trí: {role.role_name}</strong>
+                                <span
+                                  className={`status-badge ${
+                                    recBundle.source === 'gemini' ? 'status-open' : 'status-closed'
+                                  }`}
+                                >
+                                  {recBundle.source === 'gemini' ? 'Gemini AI' : 'Rule-based Fallback'}
+                                </span>
+                              </div>
+                              {recBundle.recommendations.length === 0 ? (
+                                <p className="muted-text" style={{ margin: '0.25rem 0 0' }}>
+                                  Hiện chưa có ứng viên phù hợp cho vị trí này.
+                                </p>
+                              ) : (
+                                recBundle.recommendations.map((rec) => {
+                                  const key = `${role.id}-${rec.user_id}`;
+                                  const alreadyInvited =
+                                    invitedKeys[key] ||
+                                    (applicationsByProject[project.id] || []).some(
+                                      (app) =>
+                                        app.role_id === role.id &&
+                                        app.user_id === rec.user_id &&
+                                        app.status === 'pending'
+                                    );
+                                  return (
+                                    <div key={key} className="application-item">
+                                      <div className="application-item-info">
+                                        <div className="application-item-header">
+                                          <strong>{rec.name}</strong>
+                                          {rec.major && <span className="profile-email-badge">{rec.major}</span>}
+                                          <span className="muted-text">{rec.hours_per_week ?? 0} giờ/tuần</span>
+                                          <span className="status-badge status-open">
+                                            Điểm: {rec.score}/100
+                                          </span>
+                                        </div>
+                                        {rec.skills?.length > 0 && (
+                                          <div className="tag-list">
+                                            {rec.skills.map((skill) => (
+                                              <span key={skill} className="tag-chip">
+                                                {skill}
+                                              </span>
+                                            ))}
+                                          </div>
+                                        )}
+                                        {rec.reason && <p className="application-message">{rec.reason}</p>}
+                                      </div>
+                                      <div className="application-item-actions">
+                                        <button
+                                          type="button"
+                                          className="btn-primary"
+                                          disabled={alreadyInvited || invitingKey === key}
+                                          onClick={() => handleInviteCandidate(project.id, role.id, rec)}
+                                        >
+                                          {alreadyInvited
+                                            ? 'Đã gửi lời mời'
+                                            : invitingKey === key
+                                              ? 'Đang mời...'
+                                              : 'Mời tham gia'}
+                                        </button>
+                                      </div>
+                                    </div>
+                                  );
+                                })
+                              )}
+                            </div>
+                          );
+                        })}
                     </div>
                   )}
 

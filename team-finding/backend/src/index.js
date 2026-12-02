@@ -8,6 +8,7 @@ import authRouter from './routes/auth.js';
 import profilesRouter from './routes/profiles.js';
 import projectsRouter from './routes/projects.js';
 import applicationsRouter from './routes/applications.js';
+import recommendationsRouter from './routes/recommendations.js';
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -18,6 +19,7 @@ app.use('/api/auth', authRouter);
 app.use('/api/profiles', profilesRouter);
 app.use('/api/projects', projectsRouter);
 app.use('/api', applicationsRouter);
+app.use('/api', recommendationsRouter);
 
 app.get('/api/health', async (_req, res) => {
   try {
