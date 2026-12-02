@@ -17,7 +17,7 @@ const PUBLIC_PROFILE_FIELDS = `
 
 function validateOptionalString(value, fieldName) {
   if (value === undefined) {
-    return { value: '' };
+    return { value: null };
   }
   if (typeof value !== 'string') {
     return { error: `${fieldName} must be a string` };
@@ -27,7 +27,7 @@ function validateOptionalString(value, fieldName) {
 
 function validateStringArray(value, fieldName) {
   if (value === undefined) {
-    return { value: [] };
+    return { value: null };
   }
   if (!Array.isArray(value) || value.some((item) => typeof item !== 'string')) {
     return { error: `${fieldName} must be an array of strings` };
@@ -70,7 +70,7 @@ function parseProfileUpdateBody(body) {
   const goalsResult = validateStringArray(goals, 'goals');
   if (goalsResult.error) return goalsResult;
 
-  let nextHours = 0;
+  let nextHours = null;
   if (hoursPerWeek !== undefined) {
     if (!Number.isInteger(hoursPerWeek) || hoursPerWeek < 0 || hoursPerWeek > 168) {
       return { error: 'hours_per_week must be an integer between 0 and 168' };
@@ -78,7 +78,7 @@ function parseProfileUpdateBody(body) {
     nextHours = hoursPerWeek;
   }
 
-  let nextSlots = [];
+  let nextSlots = null;
   if (availabilitySlots !== undefined) {
     if (
       !Array.isArray(availabilitySlots) ||
@@ -150,13 +150,13 @@ router.put('/me', requireAuth, async (req, res) => {
     const { rows } = await pool.query(
       `UPDATE users
        SET name = COALESCE($1, name),
-           major = $2,
-           academic_year = $3,
-           bio = $4,
-           skills = $5,
-           goals = $6,
-           hours_per_week = $7,
-           availability_slots = $8
+           major = COALESCE($2, major),
+           academic_year = COALESCE($3, academic_year),
+           bio = COALESCE($4, bio),
+           skills = COALESCE($5::text[], skills),
+           goals = COALESCE($6::text[], goals),
+           hours_per_week = COALESCE($7, hours_per_week),
+           availability_slots = COALESCE($8::text[], availability_slots)
        WHERE id = $9
        RETURNING ${SELF_USER_FIELDS}`,
       [

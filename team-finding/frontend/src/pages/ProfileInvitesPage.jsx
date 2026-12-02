@@ -201,7 +201,7 @@ export default function ProfileInvitesPage() {
         setForm(profileToFormState(data.user));
       }
       setSkillInput('');
-      await refreshUser();
+      await refreshUser({ silent: true });
       setSuccess('Đã lưu hồ sơ thành công.');
     } catch (err) {
       setError(err.message || 'Lưu hồ sơ thất bại.');

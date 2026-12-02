@@ -88,6 +88,28 @@ describe('Profiles API (/api/profiles)', () => {
     assert.deepEqual(getRes.body.user, putRes.body.user);
   });
 
+  it('PUT /api/profiles/me partial update preserves omitted profile fields', async () => {
+    const partialRes = await request(app)
+      .put('/api/profiles/me')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ hours_per_week: 12 });
+
+    assert.equal(partialRes.status, 200);
+    assert.ok(partialRes.body.user);
+    assert.equal(partialRes.body.user.hours_per_week, 12);
+    assert.equal(partialRes.body.user.name, testName);
+    assert.equal(partialRes.body.user.major, 'Computer Science');
+    assert.equal(partialRes.body.user.academic_year, 'Junior');
+    assert.equal(partialRes.body.user.bio, 'Building fullstack web apps and ML tools.');
+    assert.deepEqual(partialRes.body.user.skills, ['React', 'Node.js']);
+    assert.deepEqual(partialRes.body.user.goals, ['Đồ án môn học', 'Hackathon / Cuộc thi']);
+    assert.deepEqual(partialRes.body.user.availability_slots, [
+      'mon_evening',
+      'wed_afternoon',
+      'sat_morning',
+    ]);
+  });
+
   it('PUT /api/profiles/me returns 400 when hours_per_week is negative (-5) or > 168', async () => {
     const negRes = await request(app)
       .put('/api/profiles/me')

@@ -7,7 +7,7 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(() => Boolean(getToken()));
 
-  const refreshUser = useCallback(async () => {
+  const refreshUser = useCallback(async ({ silent = false } = {}) => {
     const token = getToken();
     if (!token) {
       setUser(null);
@@ -15,7 +15,9 @@ export function AuthProvider({ children }) {
       return null;
     }
 
-    setLoading(true);
+    if (!silent) {
+      setLoading(true);
+    }
     try {
       const data = await apiRequest('/api/auth/me');
       setUser(data.user);
@@ -27,7 +29,9 @@ export function AuthProvider({ children }) {
       }
       return null;
     } finally {
-      setLoading(false);
+      if (!silent) {
+        setLoading(false);
+      }
     }
   }, []);
 
