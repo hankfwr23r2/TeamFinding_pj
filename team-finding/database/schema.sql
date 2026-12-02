@@ -1,0 +1,2 @@
+-- PostgreSQL schema for team_finding
+-- Add your table definitions here.
