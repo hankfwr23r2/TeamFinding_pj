@@ -1,12 +1,17 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { apiRequest } from '../api/client.js';
+import { useAuth } from '../context/AuthContext.jsx';
 
 export default function ProjectDetailPage() {
   const { id } = useParams();
+  const { user } = useAuth();
   const [project, setProject] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [messagesByRole, setMessagesByRole] = useState({});
+  const [applyingRoleId, setApplyingRoleId] = useState(null);
+  const [applyFeedback, setApplyFeedback] = useState({});
 
   useEffect(() => {
     let active = true;
@@ -36,6 +41,36 @@ export default function ProjectDetailPage() {
     };
   }, [id]);
 
+  async function handleApply(roleId) {
+    setApplyingRoleId(roleId);
+    setApplyFeedback((prev) => ({ ...prev, [roleId]: null }));
+    try {
+      const message = (messagesByRole[roleId] || '').trim();
+      await apiRequest(`/api/projects/${id}/roles/${roleId}/apply`, {
+        method: 'POST',
+        body: { message },
+      });
+      setMessagesByRole((prev) => ({ ...prev, [roleId]: '' }));
+      setApplyFeedback((prev) => ({
+        ...prev,
+        [roleId]: {
+          type: 'success',
+          text: 'Đã gửi đơn ứng tuyển thành công! Chờ chủ dự án xét duyệt.',
+        },
+      }));
+    } catch (err) {
+      setApplyFeedback((prev) => ({
+        ...prev,
+        [roleId]: {
+          type: 'error',
+          text: err.message || 'Không thể gửi đơn ứng tuyển.',
+        },
+      }));
+    } finally {
+      setApplyingRoleId(null);
+    }
+  }
+
   if (loading) {
     return <div className="status-panel">Đang tải chi tiết dự án...</div>;
   }
@@ -57,6 +92,8 @@ export default function ProjectDetailPage() {
 
   const roles = Array.isArray(project.roles) ? project.roles : [];
   const members = Array.isArray(project.members) ? project.members : [];
+  const isOwner = Boolean(user && project.owner_id === user.id);
+  const isMember = Boolean(user && members.some((m) => m.user_id === user.id));
 
   return (
     <div className="projects-page">
@@ -104,6 +141,9 @@ export default function ProjectDetailPage() {
           <div className="roles-detail-list">
             {roles.map((role) => {
               const isFull = role.slots_filled >= role.slots_needed;
+              const canApply = Boolean(user && !isOwner && !isMember && project.status === 'open' && !isFull);
+              const feedback = applyFeedback[role.id];
+
               return (
                 <div key={role.id} className="role-detail-card">
                   <div className="role-detail-info">
@@ -126,16 +166,53 @@ export default function ProjectDetailPage() {
                         Không yêu cầu kỹ năng cụ thể
                       </p>
                     )}
+                    {feedback && (
+                      <div
+                        className={feedback.type === 'success' ? 'success-banner' : 'error-banner'}
+                        style={{ marginTop: '0.625rem', marginBottom: 0 }}
+                      >
+                        {feedback.text}
+                      </div>
+                    )}
                   </div>
                   <div className="role-detail-action">
-                    <button
-                      type="button"
-                      className="btn-secondary"
-                      disabled
-                      title="Tính năng ứng tuyển sẽ được kích hoạt ở bước tiếp theo"
-                    >
-                      {isFull ? 'Đã đủ chỗ' : 'Ứng tuyển (Sắp ra mắt)'}
-                    </button>
+                    {canApply ? (
+                      <div className="role-apply-box">
+                        <input
+                          type="text"
+                          value={messagesByRole[role.id] || ''}
+                          onChange={(e) =>
+                            setMessagesByRole((prev) => ({
+                              ...prev,
+                              [role.id]: e.target.value,
+                            }))
+                          }
+                          placeholder="Lời nhắn giới thiệu ngắn..."
+                          aria-label={`Lời nhắn ứng tuyển ${role.role_name}`}
+                          className="role-apply-input"
+                        />
+                        <button
+                          type="button"
+                          className="btn-primary"
+                          onClick={() => handleApply(role.id)}
+                          disabled={applyingRoleId === role.id}
+                        >
+                          {applyingRoleId === role.id ? 'Đang gửi...' : 'Ứng tuyển vai trò này'}
+                        </button>
+                      </div>
+                    ) : (
+                      <span className="muted-text">
+                        {isOwner
+                          ? 'Bạn là chủ dự án'
+                          : isMember
+                            ? 'Bạn đã là thành viên'
+                            : isFull
+                              ? 'Đã đủ chỗ'
+                              : project.status !== 'open'
+                                ? 'Dự án đã đóng'
+                                : ''}
+                      </span>
+                    )}
                   </div>
                 </div>
               );

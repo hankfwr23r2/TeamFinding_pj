@@ -27,19 +27,42 @@ export default function MyProjectsPage() {
   const [formError, setFormError] = useState('');
   const [formSuccess, setFormSuccess] = useState('');
   const [togglingId, setTogglingId] = useState(null);
+  const [applicationsByProject, setApplicationsByProject] = useState({});
+  const [reviewingAppId, setReviewingAppId] = useState(null);
+  const [reviewError, setReviewError] = useState('');
 
   const loadMyProjects = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
       const data = await apiRequest('/api/projects/mine');
-      setProjects(Array.isArray(data.projects) ? data.projects : []);
+      const projectList = Array.isArray(data.projects) ? data.projects : [];
+      setProjects(projectList);
+
+      const ownedProjects = user
+        ? projectList.filter((project) => project.owner_id === user.id)
+        : [];
+      if (ownedProjects.length > 0) {
+        const entries = await Promise.all(
+          ownedProjects.map(async (project) => {
+            try {
+              const appData = await apiRequest(`/api/projects/${project.id}/applications`);
+              return [project.id, Array.isArray(appData.applications) ? appData.applications : []];
+            } catch {
+              return [project.id, []];
+            }
+          })
+        );
+        setApplicationsByProject(Object.fromEntries(entries));
+      } else {
+        setApplicationsByProject({});
+      }
     } catch (err) {
       setError(err.message || 'Không thể tải danh sách dự án của bạn.');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [user]);
 
   useEffect(() => {
     loadMyProjects();
@@ -141,6 +164,22 @@ export default function MyProjectsPage() {
       setError(err.message || 'Không thể cập nhật trạng thái dự án.');
     } finally {
       setTogglingId(null);
+    }
+  }
+
+  async function handleReviewApplication(appId, status) {
+    setReviewingAppId(appId);
+    setReviewError('');
+    try {
+      await apiRequest(`/api/applications/${appId}/review`, {
+        method: 'PATCH',
+        body: { status },
+      });
+      await loadMyProjects();
+    } catch (err) {
+      setReviewError(err.message || 'Không thể xử lý đơn ứng tuyển.');
+    } finally {
+      setReviewingAppId(null);
     }
   }
 
@@ -267,6 +306,7 @@ export default function MyProjectsPage() {
         </p>
 
         {error && <div className="error-banner">{error}</div>}
+        {reviewError && <div className="error-banner">{reviewError}</div>}
 
         {loading ? (
           <div className="status-panel">Đang tải dự án...</div>
@@ -278,6 +318,9 @@ export default function MyProjectsPage() {
           <div className="my-projects-list">
             {projects.map((project) => {
               const isOwner = user && project.owner_id === user.id;
+              const incomingApplications = isOwner
+                ? (applicationsByProject[project.id] || []).filter((app) => app.type === 'apply')
+                : [];
               return (
                 <article key={project.id} className="project-card">
                   <div className="project-card-header">
@@ -318,6 +361,78 @@ export default function MyProjectsPage() {
                           .map((m) => `${m.user_name} (${m.role_name})`)
                           .join(', ')}
                       </span>
+                    </div>
+                  )}
+
+                  {isOwner && (
+                    <div className="applications-section">
+                      <strong>Đơn ứng tuyển ({incomingApplications.length})</strong>
+                      {incomingApplications.length === 0 ? (
+                        <p className="muted-text" style={{ margin: '0.25rem 0 0' }}>
+                          Chưa có đơn ứng tuyển nào.
+                        </p>
+                      ) : (
+                        <div className="applications-list">
+                          {incomingApplications.map((app) => (
+                            <div key={app.id} className="application-item">
+                              <div className="application-item-info">
+                                <div className="application-item-header">
+                                  <strong>{app.applicant_name}</strong>
+                                  <span className="profile-email-badge">{app.role_name}</span>
+                                  <span className="muted-text">
+                                    {app.applicant_hours_per_week ?? 0} giờ/tuần
+                                  </span>
+                                  <span
+                                    className={`status-badge ${
+                                      app.status === 'accepted'
+                                        ? 'status-open'
+                                        : 'status-closed'
+                                    }`}
+                                  >
+                                    {app.status === 'pending'
+                                      ? 'Chờ duyệt'
+                                      : app.status === 'accepted'
+                                        ? 'Đã chấp nhận'
+                                        : 'Đã từ chối'}
+                                  </span>
+                                </div>
+                                {app.applicant_skills?.length > 0 && (
+                                  <div className="tag-list">
+                                    {app.applicant_skills.map((skill) => (
+                                      <span key={skill} className="tag-chip">
+                                        {skill}
+                                      </span>
+                                    ))}
+                                  </div>
+                                )}
+                                {app.message && (
+                                  <p className="application-message">“{app.message}”</p>
+                                )}
+                              </div>
+                              {app.status === 'pending' && (
+                                <div className="application-item-actions">
+                                  <button
+                                    type="button"
+                                    className="btn-primary"
+                                    disabled={reviewingAppId === app.id}
+                                    onClick={() => handleReviewApplication(app.id, 'accepted')}
+                                  >
+                                    {reviewingAppId === app.id ? 'Đang xử lý...' : 'Chấp nhận'}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="btn-secondary"
+                                    disabled={reviewingAppId === app.id}
+                                    onClick={() => handleReviewApplication(app.id, 'rejected')}
+                                  >
+                                    Từ chối
+                                  </button>
+                                </div>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   )}
 

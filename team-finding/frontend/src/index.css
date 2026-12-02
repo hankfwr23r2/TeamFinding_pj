@@ -604,6 +604,74 @@ a:hover {
   color: #334155;
 }
 
+.role-apply-box {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.role-apply-input {
+  min-width: 200px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 0.875rem;
+}
+
+.applications-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid #e2e8f0;
+  font-size: 0.9rem;
+}
+
+.applications-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.application-item {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background-color: #f8fafc;
+}
+
+.application-item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.application-item-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.application-message {
+  margin: 0;
+  font-style: italic;
+  color: #475569;
+  font-size: 0.875rem;
+}
+
+.application-item-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
 @media (max-width: 720px) {
   .role-editor-row {
     grid-template-columns: 1fr;
