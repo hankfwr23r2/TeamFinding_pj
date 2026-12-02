@@ -2,6 +2,7 @@ import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
+import ProfileInvitesPage from './pages/ProfileInvitesPage.jsx';
 
 function Navbar() {
   const { user, logout } = useAuth();
@@ -17,6 +18,9 @@ function Navbar() {
             <>
               <Link to="/" className="nav-link">
                 Home
+              </Link>
+              <Link to="/profile" className="nav-link">
+                Hồ sơ &amp; Lời mời
               </Link>
               <span className="nav-user">{user.name}</span>
               <button type="button" onClick={logout} className="btn-secondary">
@@ -79,6 +83,14 @@ export default function App() {
                 element={
                   <ProtectedRoute>
                     <HomePlaceholder />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/profile"
+                element={
+                  <ProtectedRoute>
+                    <ProfileInvitesPage />
                   </ProtectedRoute>
                 }
               />
